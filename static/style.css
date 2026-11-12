@@ -1,23 +1,27 @@
-body {
-  font-family: Arial, sans-serif;
-  background-color: #f4f7fb;
-  margin: 0;
-  padding: 40px 20px;
+nav {
+  margin-top: 30px;
+  display: flex;
+  gap: 20px;
 }
 
-.container {
-  max-width: 800px;
-  margin: auto;
-  background: white;
-  padding: 30px;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-}
-
-h1 {
+nav a {
+  text-decoration: none;
   color: #2563eb;
+  font-weight: bold;
 }
 
-h2 {
-  margin-top: 40px;
+nav a:hover {
+  color: #1e40af;
+  text-decoration: underline;
+}
+
+section {
+  background: #f4f7fb;
+  padding: 20px;
+  margin-top: 20px;
+  border-radius: 10px;
+}
+
+a {
+  color: #2563eb;
 }
