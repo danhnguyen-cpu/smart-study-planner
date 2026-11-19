@@ -122,5 +122,50 @@ def delete_task(task_id):
 
     return redirect(url_for("dashboard"))
 
+@app.route("/edit-task/<int:task_id>", methods=["GET", "POST"])
+def edit_task(task_id):
+
+    conn = sqlite3.connect("study_planner.db")
+    conn.row_factory = sqlite3.Row
+    cursor = conn.cursor()
+
+    # Find the task by ID
+    cursor.execute(
+        "SELECT * FROM tasks WHERE id = ?",
+        (task_id,)
+    )
+
+    task = cursor.fetchone()
+
+    if task is None:
+        conn.close()
+        return "Task not found!", 404
+
+    # Update the task when the form is submitted
+    if request.method == "POST":
+
+        title = request.form.get("title", "").strip()
+        subject = request.form.get("subject", "").strip()
+        deadline = request.form.get("deadline", "").strip()
+
+        if not title or not subject or not deadline:
+            conn.close()
+            return "Please fill in all fields.", 400
+
+        cursor.execute("""
+            UPDATE tasks
+            SET title = ?, subject = ?, deadline = ?
+            WHERE id = ?
+        """, (title, subject, deadline, task_id))
+
+        conn.commit()
+        conn.close()
+
+        return redirect(url_for("dashboard"))
+
+    conn.close()
+
+    return render_template("edit_task.html", task=task)
+
 if __name__ == "__main__":
     app.run(debug=True)

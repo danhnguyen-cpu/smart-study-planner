@@ -45,3 +45,17 @@ a {
 .delete-btn:hover {
   background-color: #b02a37;
 }
+
+.edit-btn {
+  display: inline-block;
+  background-color: #2563eb;
+  color: white;
+  text-decoration: none;
+  padding: 8px 16px;
+  border-radius: 5px;
+  margin-bottom: 10px;
+}
+
+.edit-btn:hover {
+  background-color: #1d4ed8;
+}
