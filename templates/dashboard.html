@@ -20,6 +20,12 @@
       {% if tasks %} {% for task in tasks %}
 
       <section class="task-card">
+        <p>Difficulty: {{ task["difficulty"] }}</p>
+
+        <p>Estimated Time: {{ task["estimated_time"] }} hours</p>
+
+        <p>Priority: {{ task["priority"] }}</p>
+
         <h3>{{ task["title"] }}</h3>
 
         <p>Subject: {{ task["subject"] }}</p>

@@ -1,6 +1,6 @@
 import sqlite3
 from flask import Flask, render_template, request, redirect, url_for
-from flask import Flask, render_template, request
+
 
 
 app = Flask(__name__)
@@ -78,24 +78,46 @@ def subjects():
 
 # ADD TASK
 
+
 @app.route("/add-task", methods=["GET", "POST"])
 def add_task():
-
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         subject = request.form.get("subject", "").strip()
         deadline = request.form.get("deadline", "").strip()
+        difficulty = request.form.get("difficulty", "Medium")
+        priority = request.form.get("priority", "Medium")
+
+        try:
+            estimated_time = float(
+                request.form.get("estimated_time", "1")
+            )
+        except ValueError:
+            return "Estimated time must be a number.", 400
 
         if not title or not subject or not deadline:
-            return "Please fill in all fields.", 400
+            return "Please fill in all required fields.", 400
+
+        if difficulty not in ("Easy", "Medium", "Hard"):
+            return "Invalid difficulty.", 400
+
+        if priority not in ("Low", "Medium", "High"):
+            return "Invalid priority.", 400
+
+        if not 0 < estimated_time <= 1000:
+            return "Estimated time must be between 0 and 1000.", 400
 
         conn = sqlite3.connect("study_planner.db")
         cursor = conn.cursor()
 
         cursor.execute("""
-            INSERT INTO tasks (title, subject, deadline)
-            VALUES (?, ?, ?)
-        """, (title, subject, deadline))
+            INSERT INTO tasks
+            (title, subject, deadline, difficulty, estimated_time, priority)
+            VALUES (?, ?, ?, ?, ?, ?)
+        """, (
+            title, subject, deadline,
+            difficulty, estimated_time, priority
+        ))
 
         conn.commit()
         conn.close()
@@ -103,6 +125,7 @@ def add_task():
         return redirect(url_for("dashboard"))
 
     return render_template("add_task.html")
+
 
 
 
@@ -122,41 +145,63 @@ def delete_task(task_id):
 
     return redirect(url_for("dashboard"))
 
+
 @app.route("/edit-task/<int:task_id>", methods=["GET", "POST"])
 def edit_task(task_id):
-
     conn = sqlite3.connect("study_planner.db")
     conn.row_factory = sqlite3.Row
     cursor = conn.cursor()
 
-    # Find the task by ID
     cursor.execute(
         "SELECT * FROM tasks WHERE id = ?",
         (task_id,)
     )
-
     task = cursor.fetchone()
 
     if task is None:
         conn.close()
         return "Task not found!", 404
 
-    # Update the task when the form is submitted
     if request.method == "POST":
-
         title = request.form.get("title", "").strip()
         subject = request.form.get("subject", "").strip()
         deadline = request.form.get("deadline", "").strip()
+        difficulty = request.form.get("difficulty", "Medium")
+        priority = request.form.get("priority", "Medium")
+
+        try:
+            estimated_time = float(
+                request.form.get("estimated_time", "1")
+            )
+        except ValueError:
+            conn.close()
+            return "Estimated time must be a number.", 400
 
         if not title or not subject or not deadline:
             conn.close()
-            return "Please fill in all fields.", 400
+            return "Please fill in all required fields.", 400
+
+        if difficulty not in ("Easy", "Medium", "Hard"):
+            conn.close()
+            return "Invalid difficulty.", 400
+
+        if priority not in ("Low", "Medium", "High"):
+            conn.close()
+            return "Invalid priority.", 400
+
+        if not 0 < estimated_time <= 1000:
+            conn.close()
+            return "Estimated time must be between 0 and 1000.", 400
 
         cursor.execute("""
             UPDATE tasks
-            SET title = ?, subject = ?, deadline = ?
+            SET title = ?, subject = ?, deadline = ?,
+                difficulty = ?, estimated_time = ?, priority = ?
             WHERE id = ?
-        """, (title, subject, deadline, task_id))
+        """, (
+            title, subject, deadline,
+            difficulty, estimated_time, priority, task_id
+        ))
 
         conn.commit()
         conn.close()
@@ -164,8 +209,8 @@ def edit_task(task_id):
         return redirect(url_for("dashboard"))
 
     conn.close()
-
     return render_template("edit_task.html", task=task)
+
 
 if __name__ == "__main__":
     app.run(debug=True)

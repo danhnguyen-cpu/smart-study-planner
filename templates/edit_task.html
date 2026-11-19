@@ -49,6 +49,45 @@
 
       <br /><br />
 
+<label for="difficulty">Difficulty:</label>
+<select name="difficulty" id="difficulty">
+    {% for level in ["Easy", "Medium", "Hard"] %}
+        <option value="{{ level }}"
+            {% if task["difficulty"] == level %}selected{% endif %}>
+            {{ level }}
+        </option>
+    {% endfor %}
+</select>
+
+<br><br>
+
+<label for="estimated_time">Estimated Time (hours):</label>
+<input
+    type="number"
+    name="estimated_time"
+    id="estimated_time"
+    min="0.5"
+    max="1000"
+    step="0.5"
+    value="{{ task['estimated_time'] }}"
+    required
+>
+
+<br><br>
+
+<label for="priority">Priority:</label>
+<select name="priority" id="priority">
+    {% for level in ["Low", "Medium", "High"] %}
+        <option value="{{ level }}"
+            {% if task["priority"] == level %}selected{% endif %}>
+            {{ level }}
+        </option>
+    {% endfor %}
+</select>
+
+<br><br>
+
+
       <button type="submit">Save Changes</button>
     </form>
 
