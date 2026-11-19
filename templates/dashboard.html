@@ -18,11 +18,23 @@
       <h2>My Tasks</h2>
 
       {% if tasks %} {% for task in tasks %}
-      <section>
+
+      <section class="task-card">
         <h3>{{ task["title"] }}</h3>
+
         <p>Subject: {{ task["subject"] }}</p>
+
         <p>Deadline: {{ task["deadline"] }}</p>
+
+        <form
+          action="{{ url_for('delete_task', task_id=task['id']) }}"
+          method="POST"
+          onsubmit="return confirm('Delete this task?');"
+        >
+          <button type="submit" class="delete-btn">Delete</button>
+        </form>
       </section>
+
       {% endfor %} {% else %}
 
       <p>No tasks yet. Add your first task!</p>

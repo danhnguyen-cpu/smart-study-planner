@@ -33,8 +33,6 @@ def dashboard():
         tasks=tasks
     )
 
-
-
 # ABOUT
 @app.route("/about")
 def about():
@@ -107,6 +105,22 @@ def add_task():
     return render_template("add_task.html")
 
 
+
+@app.route("/delete-task/<int:task_id>", methods=["POST"])
+def delete_task(task_id):
+
+    conn = sqlite3.connect("study_planner.db")
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "DELETE FROM tasks WHERE id = ?",
+        (task_id,)
+    )
+
+    conn.commit()
+    conn.close()
+
+    return redirect(url_for("dashboard"))
 
 if __name__ == "__main__":
     app.run(debug=True)
