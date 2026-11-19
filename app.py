@@ -1,26 +1,55 @@
-from flask import Flask, render_template
+import sqlite3
+from flask import Flask, render_template, request, redirect, url_for
+from flask import Flask, render_template, request
+
 
 app = Flask(__name__)
 
+
+# HOME
 @app.route("/")
 def home():
     return render_template("index.html")
 
+
+# DASHBOARD
+
 @app.route("/dashboard")
 def dashboard():
-    return render_template("dashboard.html")
 
+    conn = sqlite3.connect("study_planner.db")
+    conn.row_factory = sqlite3.Row
+
+    cursor = conn.cursor()
+
+    cursor.execute("SELECT * FROM tasks ORDER BY id DESC")
+
+    tasks = cursor.fetchall()
+
+    conn.close()
+
+    return render_template(
+        "dashboard.html",
+        tasks=tasks
+    )
+
+
+
+# ABOUT
 @app.route("/about")
 def about():
     return render_template("about.html")
 
+
+# CONTACT
 @app.route("/contact")
 def contact():
     return render_template("contact.html")
 
+
+# PROFILE
 @app.route("/profile")
 def profile():
-
     username = "Your Name"
     major = "Computer Science"
     year = 1
@@ -32,9 +61,10 @@ def profile():
         year=year
     )
 
+
+# SUBJECTS
 @app.route("/subjects")
 def subjects():
-
     subjects = [
         "Programming",
         "Mathematics",
@@ -48,7 +78,35 @@ def subjects():
     )
 
 
+# ADD TASK
+
+@app.route("/add-task", methods=["GET", "POST"])
+def add_task():
+
+    if request.method == "POST":
+        title = request.form.get("title", "").strip()
+        subject = request.form.get("subject", "").strip()
+        deadline = request.form.get("deadline", "").strip()
+
+        if not title or not subject or not deadline:
+            return "Please fill in all fields.", 400
+
+        conn = sqlite3.connect("study_planner.db")
+        cursor = conn.cursor()
+
+        cursor.execute("""
+            INSERT INTO tasks (title, subject, deadline)
+            VALUES (?, ?, ?)
+        """, (title, subject, deadline))
+
+        conn.commit()
+        conn.close()
+
+        return redirect(url_for("dashboard"))
+
+    return render_template("add_task.html")
+
+
 
 if __name__ == "__main__":
     app.run(debug=True)
-

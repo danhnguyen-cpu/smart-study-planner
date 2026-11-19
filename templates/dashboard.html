@@ -3,32 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <title>Dashboard - Smart Study Planner</title>
-
+    <title>Dashboard</title>
     <link
       rel="stylesheet"
       href="{{ url_for('static', filename='style.css') }}"
     />
   </head>
-
   <body>
     <main class="container">
-      <h1>My Dashboard</h1>
+      <h1>My Study Dashboard</h1>
 
-      <p>Welcome to your study workspace!</p>
+      <a href="{{ url_for('add_task') }}"> + Add New Task </a>
 
+      <h2>My Tasks</h2>
+
+      {% if tasks %} {% for task in tasks %}
       <section>
-        <h2>My Tasks</h2>
-        <p>You have no tasks yet.</p>
+        <h3>{{ task["title"] }}</h3>
+        <p>Subject: {{ task["subject"] }}</p>
+        <p>Deadline: {{ task["deadline"] }}</p>
       </section>
+      {% endfor %} {% else %}
 
-      <section>
-        <h2>Study Progress</h2>
-        <p>0% completed</p>
-      </section>
+      <p>No tasks yet. Add your first task!</p>
 
-      <a href="/">Back to Home</a>
+      {% endif %}
+
+      <a href="{{ url_for('home') }}"> Back to Home </a>
     </main>
   </body>
 </html>
