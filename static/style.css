@@ -59,3 +59,49 @@ a {
 .edit-btn:hover {
   background-color: #1d4ed8;
 }
+
+.priority-high {
+  color: #dc2626;
+  font-weight: bold;
+}
+
+.priority-medium {
+  color: #d97706;
+  font-weight: bold;
+}
+
+.priority-low {
+  color: #16a34a;
+  font-weight: bold;
+}
+
+.score-bar {
+  width: 100%;
+  height: 10px;
+  background-color: #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 10px 0;
+}
+
+.score-fill {
+  height: 100%;
+  border-radius: 10px;
+}
+
+.priority-bg-high {
+  background-color: #dc2626;
+}
+
+.priority-bg-medium {
+  background-color: #d97706;
+}
+
+.priority-bg-low {
+  background-color: #16a34a;
+}
+
+.overdue {
+  color: #dc2626;
+  font-weight: bold;
+}

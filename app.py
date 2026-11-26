@@ -1,4 +1,5 @@
 import sqlite3
+from algorithm import calculate_priority
 from flask import Flask, render_template, request, redirect, url_for
 
 
@@ -14,6 +15,7 @@ def home():
 
 # DASHBOARD
 
+
 @app.route("/dashboard")
 def dashboard():
 
@@ -24,14 +26,35 @@ def dashboard():
 
     cursor.execute("SELECT * FROM tasks ORDER BY id DESC")
 
-    tasks = cursor.fetchall()
+    rows = cursor.fetchall()
 
     conn.close()
+
+    tasks = []
+
+    for row in rows:
+
+        task = dict(row)
+
+        result = calculate_priority(
+            task["deadline"],
+            task["difficulty"],
+            task["estimated_time"]
+        )
+
+        task["score"] = result["score"]
+
+        task["auto_priority"] = result["auto_priority"]
+
+        task["days_left"] = result["days_left"]
+
+        tasks.append(task)
 
     return render_template(
         "dashboard.html",
         tasks=tasks
     )
+
 
 # ABOUT
 @app.route("/about")

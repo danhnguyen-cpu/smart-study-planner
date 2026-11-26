@@ -24,7 +24,38 @@
 
         <p>Estimated Time: {{ task["estimated_time"] }} hours</p>
 
-        <p>Priority: {{ task["priority"] }}</p>
+        <p>Manual Priority: {{ task["priority"] }}</p>
+
+        <p>Priority Score: {{ task["score"] }}/100</p>
+
+        <p>
+          Automatic Priority:
+
+          <span class="priority-{{ task['auto_priority'] | lower }}">
+            {{ task["auto_priority"] }}
+          </span>
+        </p>
+
+        <div class="score-bar">
+          <div
+            class="score-fill priority-bg-{{ task['auto_priority'] | lower }}"
+            style="width: {{ task['score'] }}%;"
+          ></div>
+        </div>
+
+        {% if task["days_left"] < 0 %}
+
+        <p class="overdue">Overdue by {{ -task["days_left"] }} day(s)</p>
+
+        {% elif task["days_left"] == 0 %}
+
+        <p class="overdue">Due today!</p>
+
+        {% else %}
+
+        <p>{{ task["days_left"] }} day(s) remaining</p>
+
+        {% endif %}
 
         <h3>{{ task["title"] }}</h3>
 
