@@ -13,6 +13,75 @@
     <main class="container">
       <h1>My Study Dashboard</h1>
 
+      <section class="statistics-section">
+        <h2>Learning Overview</h2>
+
+        <div class="statistics-grid">
+          <div class="stat-card">
+            <h3>Total Tasks</h3>
+            <p class="stat-number">{{ statistics["total_tasks"] }}</p>
+          </div>
+
+          <div class="stat-card stat-completed">
+            <h3>Completed Tasks</h3>
+            <p class="stat-number">{{ statistics["completed_tasks"] }}</p>
+          </div>
+
+          <div class="stat-card stat-pending">
+            <h3>Pending Tasks</h3>
+            <p class="stat-number">{{ statistics["pending_tasks"] }}</p>
+          </div>
+
+          <div class="stat-card stat-overdue">
+            <h3>Overdue Tasks</h3>
+            <p class="stat-number">{{ statistics["overdue_tasks"] }}</p>
+          </div>
+
+          <div class="stat-card stat-rate">
+            <h3>Completion Rate</h3>
+            <p class="stat-number">{{ statistics["completion_rate"] }}%</p>
+          </div>
+
+          <div class="stat-card stat-time">
+            <h3>Remaining Study Time</h3>
+            <p class="stat-number">{{ statistics["remaining_time"] }}h</p>
+          </div>
+        </div>
+
+        <div class="progress-section">
+          <h2>Learning Progress</h2>
+
+          <div
+            class="completion-chart"
+            style="--progress: {{ statistics['completion_rate'] }}%;"
+          >
+            <div class="chart-center">
+              <strong> {{ statistics["completion_rate"] }}% </strong>
+
+              <span>Completed</span>
+            </div>
+          </div>
+
+          <div class="chart-legend">
+            <span> Completed: {{ statistics["completed_tasks"] }} </span>
+
+            <span> Pending: {{ statistics["pending_tasks"] }} </span>
+          </div>
+
+          <p>
+            Overall Progress: {{ statistics["completed_tasks"] }} / {{
+            statistics["total_tasks"] }} tasks
+          </p>
+
+          <div class="learning-progress-bar">
+            <div
+              class="learning-progress-fill"
+              style="width: {{ statistics['completion_rate'] }}%;"
+            ></div>
+          </div>
+        </div>
+      </section>
+
       {% if recommended_task %}
 
       <div class="recommendation-card">
@@ -42,7 +111,11 @@
       <div class="recommendation-card">
         <h2>Recommended Next Task</h2>
 
+        {% if tasks %}
+        <p>All tasks completed! Great job!</p>
+        {% else %}
         <p>No tasks available. Add a new task to get started!</p>
+        {% endif %}
       </div>
 
       {% endif %}
@@ -51,9 +124,19 @@
 
       <h2>My Tasks</h2>
 
-      {% if tasks %} {% for task in tasks %}
+      {% if tasks %} {% for task in tasks %} {% if task["completed"] %}
 
-      <section class="task-card">
+      <p class="status-completed">Status: Completed</p>
+
+      {% else %}
+
+      <p class="status-pending">Status: Pending</p>
+
+      {% endif %}
+
+      <section
+        class="task-card {% if task['completed'] %}completed-task{% endif %}"
+      >
         <p>Difficulty: {{ task["difficulty"] }}</p>
 
         <p>Estimated Time: {{ task["estimated_time"] }} hours</p>
@@ -96,6 +179,21 @@
         <p>Subject: {{ task["subject"] }}</p>
 
         <p>Deadline: {{ task["deadline"] }}</p>
+
+        <form
+          action="{{ url_for('toggle_task', task_id=task['id']) }}"
+          method="POST"
+        >
+          {% if task["completed"] %}
+
+          <button type="submit" class="undo-btn">Mark as Pending</button>
+
+          {% else %}
+
+          <button type="submit" class="complete-btn">Mark as Completed</button>
+
+          {% endif %}
+        </form>
 
         <!-- Edit button -->
         <a

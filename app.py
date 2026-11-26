@@ -1,6 +1,7 @@
 import sqlite3
 from algorithm import calculate_priority
 from flask import Flask, render_template, request, redirect, url_for
+from statistics_utils import calculate_statistics
 
 
 
@@ -14,6 +15,8 @@ def home():
 
 
 # DASHBOARD
+
+
 
 
 
@@ -48,66 +51,38 @@ def dashboard():
 
         tasks.append(task)
 
-    # Sort tasks by priority score
+    # Sort tasks
     tasks.sort(
         key=lambda task: (
+            task["completed"],
             -task["score"],
             task["days_left"]
         )
     )
 
-    # Recommend the highest-priority task
-    recommended_task = tasks[0] if tasks else None
+    # Get unfinished tasks
+    pending_tasks = [
+        task for task in tasks
+        if task["completed"] == 0
+    ]
+
+    # Recommend the next task
+    recommended_task = (
+        pending_tasks[0]
+        if pending_tasks
+        else None
+    )
+
+    # Calculate learning statistics
+    statistics = calculate_statistics(tasks)
 
     return render_template(
         "dashboard.html",
         tasks=tasks,
-        recommended_task=recommended_task
+        recommended_task=recommended_task,
+        statistics=statistics
     )
 
-
-
-# ABOUT
-@app.route("/about")
-def about():
-    return render_template("about.html")
-
-
-# CONTACT
-@app.route("/contact")
-def contact():
-    return render_template("contact.html")
-
-
-# PROFILE
-@app.route("/profile")
-def profile():
-    username = "Your Name"
-    major = "Computer Science"
-    year = 1
-
-    return render_template(
-        "profile.html",
-        name=username,
-        major=major,
-        year=year
-    )
-
-
-# SUBJECTS
-@app.route("/subjects")
-def subjects():
-    subjects = [
-        "Programming",
-        "Mathematics",
-        "Computer Science",
-        "English"
-    ]
-
-    return render_template(
-        "subjects.html",
-        subjects=subjects
-    )
 
 
 # ADD TASK
@@ -244,6 +219,32 @@ def edit_task(task_id):
 
     conn.close()
     return render_template("edit_task.html", task=task)
+
+@app.route("/toggle-task/<int:task_id>", methods=["POST"])
+def toggle_task(task_id):
+
+    conn = sqlite3.connect("study_planner.db")
+    cursor = conn.cursor()
+
+    cursor.execute("""
+        UPDATE tasks
+        SET completed = CASE
+            WHEN completed = 0 THEN 1
+            ELSE 0
+        END
+        WHERE id = ?
+    """, (task_id,))
+
+    updated = cursor.rowcount
+
+    conn.commit()
+    conn.close()
+
+    if updated == 0:
+        return "Task not found!", 404
+
+    return redirect(url_for("dashboard"))
+
 
 
 if __name__ == "__main__":
