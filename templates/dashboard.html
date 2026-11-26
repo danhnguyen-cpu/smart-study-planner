@@ -1,225 +1,223 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Dashboard</title>
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='style.css') }}"
-    />
-  </head>
-  <body>
-    <main class="container">
-      <h1>My Study Dashboard</h1>
+{% extends "base.html" %} {% block title %} Dashboard | Smart Study Planner {%
+endblock %} {% block page_title %} My Study Dashboard {% endblock %} {% block
+content %}
 
-      <section class="statistics-section">
-        <h2>Learning Overview</h2>
+<!-- Learning Statistics -->
 
-        <div class="statistics-grid">
-          <div class="stat-card">
-            <h3>Total Tasks</h3>
-            <p class="stat-number">{{ statistics["total_tasks"] }}</p>
-          </div>
+<section class="statistics-section">
+  <h2>Learning Overview</h2>
 
-          <div class="stat-card stat-completed">
-            <h3>Completed Tasks</h3>
-            <p class="stat-number">{{ statistics["completed_tasks"] }}</p>
-          </div>
+  <div class="statistics-grid">
+    <div class="stat-card">
+      <h3>Total Tasks</h3>
+      <p class="stat-number">{{ statistics["total_tasks"] }}</p>
+    </div>
 
-          <div class="stat-card stat-pending">
-            <h3>Pending Tasks</h3>
-            <p class="stat-number">{{ statistics["pending_tasks"] }}</p>
-          </div>
+    <div class="stat-card stat-completed">
+      <h3>Completed</h3>
+      <p class="stat-number">{{ statistics["completed_tasks"] }}</p>
+    </div>
 
-          <div class="stat-card stat-overdue">
-            <h3>Overdue Tasks</h3>
-            <p class="stat-number">{{ statistics["overdue_tasks"] }}</p>
-          </div>
+    <div class="stat-card stat-pending">
+      <h3>Pending</h3>
+      <p class="stat-number">{{ statistics["pending_tasks"] }}</p>
+    </div>
 
-          <div class="stat-card stat-rate">
-            <h3>Completion Rate</h3>
-            <p class="stat-number">{{ statistics["completion_rate"] }}%</p>
-          </div>
+    <div class="stat-card stat-overdue">
+      <h3>Overdue</h3>
+      <p class="stat-number">{{ statistics["overdue_tasks"] }}</p>
+    </div>
 
-          <div class="stat-card stat-time">
-            <h3>Remaining Study Time</h3>
-            <p class="stat-number">{{ statistics["remaining_time"] }}h</p>
-          </div>
-        </div>
+    <div class="stat-card stat-rate">
+      <h3>Completion Rate</h3>
+      <p class="stat-number">{{ statistics["completion_rate"] }}%</p>
+    </div>
 
-        <div class="progress-section">
-          <h2>Learning Progress</h2>
+    <div class="stat-card stat-time">
+      <h3>Remaining Time</h3>
+      <p class="stat-number">{{ statistics["remaining_time"] }}h</p>
+    </div>
+  </div>
+</section>
 
-          <div
-            class="completion-chart"
-            style="--progress: {{ statistics['completion_rate'] }}%;"
-          >
-            <div class="chart-center">
-              <strong> {{ statistics["completion_rate"] }}% </strong>
+<!-- Learning Progress -->
 
-              <span>Completed</span>
-            </div>
-          </div>
+<section class="progress-section">
+  <h2>Learning Progress</h2>
 
-          <div class="chart-legend">
-            <span> Completed: {{ statistics["completed_tasks"] }} </span>
+  <div
+    class="completion-chart"
+    style="--progress: {{ statistics['completion_rate'] }}%;"
+  >
+    <div class="chart-center">
+      <strong> {{ statistics["completion_rate"] }}% </strong>
+      <span>Completed</span>
+    </div>
+  </div>
 
-            <span> Pending: {{ statistics["pending_tasks"] }} </span>
-          </div>
+  <div class="chart-legend">
+    <span> Completed: {{ statistics["completed_tasks"] }} </span>
 
-          <p>
-            Overall Progress: {{ statistics["completed_tasks"] }} / {{
-            statistics["total_tasks"] }} tasks
-          </p>
+    <span> Pending: {{ statistics["pending_tasks"] }} </span>
+  </div>
 
-          <div class="learning-progress-bar">
-            <div
-              class="learning-progress-fill"
-              style="width: {{ statistics['completion_rate'] }}%;"
-            ></div>
-          </div>
-        </div>
-      </section>
+  <div class="learning-progress-bar">
+    <div
+      class="learning-progress-fill"
+      style="width: {{ statistics['completion_rate'] }}%;"
+    ></div>
+  </div>
+</section>
 
-      {% if recommended_task %}
+<!-- Recommended Task -->
 
-      <div class="recommendation-card">
-        <h2>Recommended Next Task</h2>
+<section class="recommendation-card">
+  <div class="recommendation-label">SMART RECOMMENDATION</div>
 
-        <h3>{{ recommended_task["title"] }}</h3>
+  <h2>Recommended Next Task</h2>
 
-        <p>Subject: {{ recommended_task["subject"] }}</p>
+  {% if recommended_task %}
 
-        <p>Deadline: {{ recommended_task["deadline"] }}</p>
+  <h3>{{ recommended_task["title"] }}</h3>
 
-        <p>Difficulty: {{ recommended_task["difficulty"] }}</p>
+  <p>
+    {{ recommended_task["subject"] }} · {{ recommended_task["estimated_time"] }}
+    hours · Due {{ recommended_task["deadline"] }}
+  </p>
 
-        <p>Estimated Time: {{ recommended_task["estimated_time"] }} hours</p>
+  <p class="recommendation-score">{{ recommended_task["score"] }}/100</p>
 
-        <p class="recommendation-score">
-          Priority Score: {{ recommended_task["score"] }}/100
-        </p>
+  <p>This unfinished task has the highest priority score.</p>
 
-        <p>
-          This task is recommended because it has the highest priority score.
-        </p>
+  {% elif tasks %}
+
+  <p>All tasks completed! Great job!</p>
+
+  {% else %}
+
+  <p>Add a task to get your first recommendation.</p>
+
+  {% endif %}
+</section>
+
+<!-- Task List -->
+
+<div class="section-heading">
+  <div>
+    <h2>My Tasks</h2>
+    <p>Organized by status and priority.</p>
+  </div>
+
+  <a href="{{ url_for('add_task') }}" class="primary-btn"> + Add Task </a>
+</div>
+
+<div class="tasks-grid">
+  {% for task in tasks %}
+
+  <article
+    class="task-card {% if task['completed'] %}completed-task{% endif %}"
+  >
+    <div class="task-header">
+      <div>
+        <span class="task-subject"> {{ task["subject"] }} </span>
+
+        <h3>{{ task["title"] }}</h3>
       </div>
+
+      {% if task["completed"] %}
+
+      <span class="task-status status-done"> Completed </span>
 
       {% else %}
 
-      <div class="recommendation-card">
-        <h2>Recommended Next Task</h2>
+      <span class="task-status status-waiting"> Pending </span>
 
-        {% if tasks %}
-        <p>All tasks completed! Great job!</p>
-        {% else %}
-        <p>No tasks available. Add a new task to get started!</p>
-        {% endif %}
+      {% endif %}
+    </div>
+
+    <div class="task-details">
+      <p>Deadline: {{ task["deadline"] }}</p>
+
+      <p>Difficulty: {{ task["difficulty"] }}</p>
+
+      <p>Estimated Time: {{ task["estimated_time"] }}h</p>
+
+      <p>Manual Priority: {{ task["priority"] }}</p>
+    </div>
+
+    {% if not task["completed"] %} {% if task["days_left"] < 0 %}
+
+    <p class="overdue">Overdue by {{ -task["days_left"] }} day(s)</p>
+
+    {% elif task["days_left"] == 0 %}
+
+    <p class="overdue">Due today!</p>
+
+    {% else %}
+
+    <p class="deadline-text">{{ task["days_left"] }} day(s) remaining</p>
+
+    {% endif %} {% endif %}
+
+    <div class="priority-section">
+      <div class="priority-heading">
+        <span class="priority-{{ task['auto_priority'] | lower }}">
+          {{ task["auto_priority"] }} Priority
+        </span>
+
+        <strong>{{ task["score"] }}/100</strong>
       </div>
 
-      {% endif %}
+      <div class="score-bar">
+        <div
+          class="score-fill
+                     priority-bg-{{ task['auto_priority'] | lower }}"
+          style="width: {{ task['score'] }}%;"
+        ></div>
+      </div>
+    </div>
 
-      <a href="{{ url_for('add_task') }}"> + Add New Task </a>
-
-      <h2>My Tasks</h2>
-
-      {% if tasks %} {% for task in tasks %} {% if task["completed"] %}
-
-      <p class="status-completed">Status: Completed</p>
-
-      {% else %}
-
-      <p class="status-pending">Status: Pending</p>
-
-      {% endif %}
-
-      <section
-        class="task-card {% if task['completed'] %}completed-task{% endif %}"
+    <div class="task-actions">
+      <form
+        action="{{ url_for('toggle_task', task_id=task['id']) }}"
+        method="POST"
       >
-        <p>Difficulty: {{ task["difficulty"] }}</p>
+        {% if task["completed"] %}
 
-        <p>Estimated Time: {{ task["estimated_time"] }} hours</p>
-
-        <p>Manual Priority: {{ task["priority"] }}</p>
-
-        <p>Priority Score: {{ task["score"] }}/100</p>
-
-        <p>
-          Automatic Priority:
-
-          <span class="priority-{{ task['auto_priority'] | lower }}">
-            {{ task["auto_priority"] }}
-          </span>
-        </p>
-
-        <div class="score-bar">
-          <div
-            class="score-fill priority-bg-{{ task['auto_priority'] | lower }}"
-            style="width: {{ task['score'] }}%;"
-          ></div>
-        </div>
-
-        {% if task["days_left"] < 0 %}
-
-        <p class="overdue">Overdue by {{ -task["days_left"] }} day(s)</p>
-
-        {% elif task["days_left"] == 0 %}
-
-        <p class="overdue">Due today!</p>
+        <button type="submit" class="undo-btn">Undo</button>
 
         {% else %}
 
-        <p>{{ task["days_left"] }} day(s) remaining</p>
+        <button type="submit" class="complete-btn">Complete</button>
 
         {% endif %}
+      </form>
 
-        <h3>#{{ loop.index }} - {{ task["title"] }}</h3>
+      <a href="{{ url_for('edit_task', task_id=task['id']) }}" class="edit-btn">
+        Edit
+      </a>
 
-        <p>Subject: {{ task["subject"] }}</p>
+      <form
+        action="{{ url_for('delete_task', task_id=task['id']) }}"
+        method="POST"
+        onsubmit="return confirm('Delete this task?');"
+      >
+        <button type="submit" class="delete-btn">Delete</button>
+      </form>
+    </div>
+  </article>
 
-        <p>Deadline: {{ task["deadline"] }}</p>
+  {% else %}
 
-        <form
-          action="{{ url_for('toggle_task', task_id=task['id']) }}"
-          method="POST"
-        >
-          {% if task["completed"] %}
+  <div class="content-card empty-state">
+    <h3>No tasks yet</h3>
 
-          <button type="submit" class="undo-btn">Mark as Pending</button>
+    <p>Create your first task to get started.</p>
 
-          {% else %}
+    <a href="{{ url_for('add_task') }}" class="primary-btn"> Create Task </a>
+  </div>
 
-          <button type="submit" class="complete-btn">Mark as Completed</button>
+  {% endfor %}
+</div>
 
-          {% endif %}
-        </form>
-
-        <!-- Edit button -->
-        <a
-          href="{{ url_for('edit_task', task_id=task['id']) }}"
-          class="edit-btn"
-        >
-          Edit
-        </a>
-
-        <!-- Delete button -->
-        <form
-          action="{{ url_for('delete_task', task_id=task['id']) }}"
-          method="POST"
-          onsubmit="return confirm('Delete this task?');"
-        >
-          <button type="submit" class="delete-btn">Delete</button>
-        </form>
-      </section>
-
-      {% endfor %} {% else %}
-
-      <p>No tasks yet. Add your first task!</p>
-
-      {% endif %}
-
-      <a href="{{ url_for('home') }}"> Back to Home </a>
-    </main>
-  </body>
-</html>
+{% endblock %}

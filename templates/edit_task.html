@@ -1,98 +1,151 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-    <title>Edit Task</title>
+{% extends "base.html" %}
 
-    <link
-      rel="stylesheet"
-      href="{{ url_for('static', filename='style.css') }}"
-    />
-  </head>
+{% block title %}
+Edit Task | Smart Study Planner
+{% endblock %}
 
-  <body>
-    <h1>Edit Task</h1>
+{% block page_title %}
+Edit Task
+{% endblock %}
 
-    <form method="POST">
-      <label for="title">Task Title:</label>
-      <input
-        type="text"
-        id="title"
-        name="title"
-        value="{{ task['title'] }}"
-        required
-      />
+{% block content %}
 
-      <br /><br />
+<section class="form-card">
 
-      <label for="subject">Subject:</label>
-      <input
-        type="text"
-        id="subject"
-        name="subject"
-        value="{{ task['subject'] }}"
-        required
-      />
+    <h2>Update Task Information</h2>
 
-      <br /><br />
+    <p class="form-description">
+        Modify your task details.
+        Your priority score will be recalculated.
+    </p>
 
-      <label for="deadline">Deadline:</label>
-      <input
-        type="date"
-        id="deadline"
-        name="deadline"
-        value="{{ task['deadline'] }}"
-        required
-      />
+    <form method="POST"
+          action="{{ url_for('edit_task', task_id=task['id']) }}"
+          class="task-form">
 
-      <br /><br />
+        <div class="form-group">
 
-<label for="difficulty">Difficulty:</label>
-<select name="difficulty" id="difficulty">
-    {% for level in ["Easy", "Medium", "Hard"] %}
-        <option value="{{ level }}"
-            {% if task["difficulty"] == level %}selected{% endif %}>
-            {{ level }}
-        </option>
-    {% endfor %}
-</select>
+            <label for="title">Task Title</label>
 
-<br><br>
+            <input type="text"
+                   id="title"
+                   name="title"
+                   value="{{ task['title'] }}"
+                   required>
 
-<label for="estimated_time">Estimated Time (hours):</label>
-<input
-    type="number"
-    name="estimated_time"
-    id="estimated_time"
-    min="0.5"
-    max="1000"
-    step="0.5"
-    value="{{ task['estimated_time'] }}"
-    required
->
+        </div>
 
-<br><br>
+        <div class="form-group">
 
-<label for="priority">Priority:</label>
-<select name="priority" id="priority">
-    {% for level in ["Low", "Medium", "High"] %}
-        <option value="{{ level }}"
-            {% if task["priority"] == level %}selected{% endif %}>
-            {{ level }}
-        </option>
-    {% endfor %}
-</select>
+            <label for="subject">Subject</label>
 
-<br><br>
+            <input type="text"
+                   id="subject"
+                   name="subject"
+                   value="{{ task['subject'] }}"
+                   required>
 
+        </div>
 
-      <button type="submit">Save Changes</button>
+        <div class="form-row">
+
+            <div class="form-group">
+
+                <label for="deadline">Deadline</label>
+
+                <input type="date"
+                       id="deadline"
+                       name="deadline"
+                       value="{{ task['deadline'] }}"
+                       required>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="estimated_time">
+                    Estimated Time (hours)
+                </label>
+
+                <input type="number"
+                       id="estimated_time"
+                       name="estimated_time"
+                       min="0.5"
+                       max="1000"
+                       step="0.5"
+                       value="{{ task['estimated_time'] }}"
+                       required>
+
+            </div>
+
+        </div>
+
+        <div class="form-row">
+
+            <div class="form-group">
+
+                <label for="difficulty">Difficulty</label>
+
+                <select id="difficulty" name="difficulty">
+
+                    {% for level in ["Easy", "Medium", "Hard"] %}
+
+                        <option value="{{ level }}"
+                            {% if task["difficulty"] == level %}
+                                selected
+                            {% endif %}>
+
+                            {{ level }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="form-group">
+
+                <label for="priority">Manual Priority</label>
+
+                <select id="priority" name="priority">
+
+                    {% for level in ["Low", "Medium", "High"] %}
+
+                        <option value="{{ level }}"
+                            {% if task["priority"] == level %}
+                                selected
+                            {% endif %}>
+
+                            {{ level }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+        </div>
+
+        <div class="form-actions">
+
+            <button type="submit" class="primary-btn">
+                Save Changes
+            </button>
+
+            <a href="{{ url_for('dashboard') }}"
+               class="cancel-btn">
+                Cancel
+            </a>
+
+        </div>
+
     </form>
 
-    <br />
+</section>
 
-    <a href="{{ url_for('dashboard') }}"> Back to Dashboard </a>
-  </body>
-</html>
+{% endblock %}

@@ -1,63 +1,103 @@
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Add Task</title>
-  </head>
-  <body>
-    <h1>Add New Task</h1>
+{% extends "base.html" %} {% block title %} Add Task | Smart Study Planner {%
+endblock %} {% block page_title %} Create a New Task {% endblock %} {% block
+content %}
 
-    <form action="/add-task" method="POST">
-      <label>Task Name:</label>
-      <input type="text" name="title" required />
+<section class="form-card">
+  <h2>Task Information</h2>
 
-      <br /><br />
+  <p class="form-description">
+    Enter your task details to receive a smart priority recommendation.
+  </p>
 
-      <label>Subject:</label>
-      <input type="text" name="subject" required />
+  <form method="POST" action="{{ url_for('add_task') }}" class="task-form">
+    <div class="form-group">
+      <label for="title">Task Title</label>
 
-      <br /><br />
-
-      <label>Deadline:</label>
-      <input type="date" name="deadline" required />
-
-      <br /><br />
-
-      <label for="difficulty">Difficulty:</label>
-      <select name="difficulty" id="difficulty">
-        <option value="Easy">Easy</option>
-        <option value="Medium" selected>Medium</option>
-        <option value="Hard">Hard</option>
-      </select>
-
-      <br /><br />
-
-      <label for="estimated_time">Estimated Time (hours):</label>
       <input
-        type="number"
-        name="estimated_time"
-        id="estimated_time"
-        min="0.5"
-        max="1000"
-        step="0.5"
-        value="1"
+        type="text"
+        id="title"
+        name="title"
+        placeholder="e.g. Finish Python Homework"
         required
       />
+    </div>
 
-      <br /><br />
+    <div class="form-group">
+      <label for="subject">Subject</label>
 
-      <label for="priority">Priority:</label>
-      <select name="priority" id="priority">
-        <option value="Low">Low</option>
-        <option value="Medium" selected>Medium</option>
-        <option value="High">High</option>
-      </select>
+      <input
+        type="text"
+        id="subject"
+        name="subject"
+        placeholder="e.g. Computer Science"
+        required
+      />
+    </div>
 
-      <br /><br />
+    <div class="form-row">
+      <div class="form-group">
+        <label for="deadline">Deadline</label>
 
-      <button type="submit">Add Task</button>
-    </form>
+        <input type="date" id="deadline" name="deadline" required />
+      </div>
 
-    <a href="/dashboard">Back to Dashboard</a>
-  </body>
-</html>
+      <div class="form-group">
+        <label for="estimated_time"> Estimated Time (hours) </label>
+
+        <input
+          type="number"
+          id="estimated_time"
+          name="estimated_time"
+          min="0.5"
+          max="1000"
+          step="0.5"
+          value="1"
+          required
+        />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="difficulty">Difficulty</label>
+
+        <select id="difficulty" name="difficulty">
+          <option value="Easy">Easy</option>
+
+          <option value="Medium" selected>Medium</option>
+
+          <option value="Hard">Hard</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="priority">Manual Priority</label>
+
+        <select id="priority" name="priority">
+          <option value="Low">Low</option>
+
+          <option value="Medium" selected>Medium</option>
+
+          <option value="High">High</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-note">
+      <strong>Smart Prioritization</strong>
+
+      <p>
+        Your automatic priority score will be calculated using your deadline,
+        difficulty, and estimated study time.
+      </p>
+    </div>
+
+    <div class="form-actions">
+      <button type="submit" class="primary-btn">Create Task</button>
+
+      <a href="{{ url_for('dashboard') }}" class="cancel-btn"> Cancel </a>
+    </div>
+  </form>
+</section>
+
+{% endblock %}
