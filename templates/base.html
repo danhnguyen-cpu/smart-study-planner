@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{% block title %} Smart Study Planner {% endblock %}</title>
+
+    <link
+      rel="stylesheet"
+      href="{{ url_for('static', filename='style.css') }}"
+    />
+  </head>
+
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-logo">S</div>
+
+          <div>
+            <h2>StudyPlanner</h2>
+            <p>Plan smarter. Study better.</p>
+          </div>
+        </div>
+
+        <p class="nav-label">WORKSPACE</p>
+
+        <nav class="sidebar-nav">
+          <a
+            href="{{ url_for('home') }}"
+            class="{% if request.endpoint == 'home' %}active{% endif %}"
+          >
+            Home
+          </a>
+
+          <a
+            href="{{ url_for('dashboard') }}"
+            class="{% if request.endpoint == 'dashboard' %}active{% endif %}"
+          >
+            Dashboard
+          </a>
+
+          <a
+            href="{{ url_for('add_task') }}"
+            class="{% if request.endpoint == 'add_task' %}active{% endif %}"
+          >
+            Add Task
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">Smart Study Planner v1.0</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <h1>{% block page_title %} Smart Study Planner {% endblock %}</h1>
+
+            <p>Organize your tasks and achieve your goals.</p>
+          </div>
+
+          <a href="{{ url_for('add_task') }}" class="primary-btn">
+            + New Task
+          </a>
+        </header>
+
+        <div class="page-content">
+          {% with messages = get_flashed_messages(with_categories=true) %} {% if
+          messages %} {% for category, message in messages %}
+
+          <div class="flash-message flash-{{ category }}" role="status">
+            <span>{{ message }}</span>
+
+            <button
+              type="button"
+              class="flash-close"
+              aria-label="Close notification"
+              onclick="this.parentElement.remove()"
+            >
+              &times;
+            </button>
+          </div>
+
+          {% endfor %} {% endif %} {% endwith %} {% block content %} {% endblock
+          %}
+        </div>
+      </main>
+    </div>
+  </body>
+</html>

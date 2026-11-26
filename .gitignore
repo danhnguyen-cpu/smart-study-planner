@@ -1,5 +1,25 @@
+
+# Virtual environment
 venv/
+.venv/
+env/
+
+# Python cache
 __pycache__/
 *.pyc
-.env
+
+# Local database
 *.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# Environment variables
+.env
+
+# IDE settings
+.vscode/
+.idea/
+
+# Testing cache
+.pytest_cache/
