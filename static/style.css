@@ -105,3 +105,33 @@ a {
   color: #dc2626;
   font-weight: bold;
 }
+
+.recommendation-card {
+  background-color: #eff6ff;
+  border: 2px solid #2563eb;
+  border-left: 6px solid #2563eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+  margin-bottom: 25px;
+}
+
+.recommendation-card h2 {
+  color: #1d4ed8;
+  margin-top: 0;
+}
+
+.recommendation-card h3 {
+  color: #1e293b;
+  font-size: 22px;
+}
+
+.recommendation-card p {
+  color: #475569;
+}
+
+.recommendation-card .recommendation-score {
+  font-size: 24px;
+  font-weight: bold;
+  color: #2563eb;
+}

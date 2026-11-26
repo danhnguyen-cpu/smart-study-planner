@@ -16,6 +16,7 @@ def home():
 # DASHBOARD
 
 
+
 @app.route("/dashboard")
 def dashboard():
 
@@ -23,7 +24,6 @@ def dashboard():
     conn.row_factory = sqlite3.Row
 
     cursor = conn.cursor()
-
     cursor.execute("SELECT * FROM tasks ORDER BY id DESC")
 
     rows = cursor.fetchall()
@@ -43,17 +43,28 @@ def dashboard():
         )
 
         task["score"] = result["score"]
-
         task["auto_priority"] = result["auto_priority"]
-
         task["days_left"] = result["days_left"]
 
         tasks.append(task)
 
+    # Sort tasks by priority score
+    tasks.sort(
+        key=lambda task: (
+            -task["score"],
+            task["days_left"]
+        )
+    )
+
+    # Recommend the highest-priority task
+    recommended_task = tasks[0] if tasks else None
+
     return render_template(
         "dashboard.html",
-        tasks=tasks
+        tasks=tasks,
+        recommended_task=recommended_task
     )
+
 
 
 # ABOUT
